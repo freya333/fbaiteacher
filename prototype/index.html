@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI老师评测后台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        /* 顶部导航栏 */
+        .top-nav {
+            height: 60px;
+            background: #fff;
+            border-bottom: 1px solid #e8e8e8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .top-nav .logo {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1890ff;
+        }
+
+        .top-nav .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .top-nav .notification {
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .top-nav .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #1890ff;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 240px;
+            background: #001529;
+            color: #fff;
+            position: fixed;
+            top: 60px;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            padding: 16px 0;
+        }
+
+        .sidebar .menu-group {
+            padding: 8px 0;
+        }
+
+        .sidebar .menu-group-title {
+            padding: 8px 24px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.45);
+            font-weight: 500;
+        }
+
+        .sidebar .menu-item {
+            padding: 12px 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: background 0.3s;
+        }
+
+        .sidebar .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar .menu-item.active {
+            background: #1890ff;
+        }
+
+        .sidebar .menu-item-icon {
+            font-size: 16px;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            margin-left: 240px;
+            margin-top: 60px;
+            padding: 24px;
+            min-height: calc(100vh - 60px);
+        }
+
+        /* 页面标题 */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #1890ff;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #40a9ff;
+        }
+
+        .btn-default {
+            background: #fff;
+            color: #333;
+            border: 1px solid #d9d9d9;
+        }
+
+        .btn-default:hover {
+            border-color: #40a9ff;
+            color: #40a9ff;
+        }
+
+        /* 卡片 */
+        .card {
+            background: #fff;
+            border-radius: 4px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        /* 指标卡片 */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: #fff;
+            padding: 24px;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .metric-trend {
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .trend-up {
+            color: #52c41a;
+        }
+
+        .trend-down {
+            color: #ff4d4f;
+        }
+
+        /* 项目卡片网格 */
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .project-card {
+            background: #fff;
+            padding: 24px;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .project-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .project-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .project-icon {
+            font-size: 24px;
+        }
+
+        .project-name {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .project-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .project-stat {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Tab导航 */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e8e8e8;
+            margin-bottom: 24px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: #1890ff;
+        }
+
+        .tab.active {
+            color: #1890ff;
+            border-bottom-color: #1890ff;
+        }
+
+        /* 表格 */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .table th {
+            background: #fafafa;
+            font-weight: 600;
+        }
+
+        .table tr:hover {
+            background: #fafafa;
+        }
+
+        /* 表单 */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-label .required {
+            color: #ff4d4f;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #40a9ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 4px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #e8e8e8;
+        }
+
+        /* 步骤条 */
+        .steps {
+            display: flex;
+            margin-bottom: 32px;
+        }
+
+        .step {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .step::after {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            width: 100%;
+            height: 2px;
+            background: #e8e8e8;
+            z-index: 0;
+        }
+
+        .step:last-child::after {
+            display: none;
+        }
+
+        .step-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #e8e8e8;
+            color: #999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step.active .step-circle {
+            background: #1890ff;
+            color: #fff;
+        }
+
+        .step.completed .step-circle {
+            background: #52c41a;
+            color: #fff;
+        }
+
+        .step-title {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .step.active .step-title {
+            color: #1890ff;
+        }
+
+        /* 标签 */
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 2px;
+            font-size: 12px;
+            margin-right: 8px;
+        }
+
+        .tag-blue {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+
+        .tag-green {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+
+        .tag-red {
+            background: #fff1f0;
+            color: #ff4d4f;
+        }
+
+        /* 状态标识 */
+        .status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 2px;
+            font-size: 12px;
+        }
+
+        .status-success {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+
+        .status-warning {
+            background: #fffbe6;
+            color: #faad14;
+        }
+
+        .status-error {
+            background: #fff1f0;
+            color: #ff4d4f;
+        }
+
+        /* 隐藏类 */
+        .hidden {
+            display: none !important;
+        }
+
+        /* 页面容器 */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 搜索框 */
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+        }
+
+        /* 筛选器 */
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 操作按钮组 */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            border: none;
+            background: transparent;
+            color: #1890ff;
+            cursor: pointer;
+        }
+
+        .action-btn:hover {
+            color: #40a9ff;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="top-nav">
+        <div class="logo">AI老师评测后台</div>
+        <div class="user-info">
+            <span class="notification">🔔</span>
+            <div class="avatar">U</div>
+        </div>
+    </div>
+
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="menu-item active" onclick="showPage('dashboard')">
+            <span class="menu-item-icon">📊</span>
+            <span>总览</span>
+        </div>
+        <div class="menu-group">
+            <div class="menu-group-title">─ 评测项目 ─</div>
+            <div class="menu-item" onclick="showPage('project-mcp')">
+                <span class="menu-item-icon">🤖</span>
+                <span>MCP效果</span>
+            </div>
+            <div class="menu-item" onclick="showPage('project-intent')">
+                <span class="menu-item-icon">🎯</span>
+                <span>意图识别</span>
+            </div>
+            <div class="menu-item" onclick="showPage('project-knowledge')">
+                <span class="menu-item-icon">📚</span>
+                <span>知识答疑</span>
+            </div>
+            <div class="menu-item" onclick="showPage('project-rag')">
+                <span class="menu-item-icon">🔍</span>
+                <span>RAG检索</span>
+            </div>
+        </div>
+        <div class="menu-group">
+            <div class="menu-item" onclick="showPage('changelog')">
+                <span class="menu-item-icon">📜</span>
+                <span>变更日志</span>
+            </div>
+            <div class="menu-item" onclick="showPage('settings')">
+                <span class="menu-item-icon">⚙️</span>
+                <span>系统设置</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <!-- 总览页 -->
+        <div id="dashboard" class="page active">
+            <div class="page-header">
+                <h1 class="page-title">📊 总览</h1>
+                <div class="page-actions">
+                    <button class="btn btn-primary" onclick="openModal('createProjectModal')">+ 新建项目</button>
+                </div>
+            </div>
+
+            <!-- 核心指标 -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">评测项目数</div>
+                    <div class="metric-value">6</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">评测集总数</div>
+                    <div class="metric-value">18</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">进行中任务</div>
+                    <div class="metric-value">3</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">待处理告警</div>
+                    <div class="metric-value">2 <span style="color: #ff4d4f;">🔴</span></div>
+                </div>
+            </div>
+
+            <!-- 评测项目一览 -->
+            <div class="card">
+                <div class="card-title">🏠 评测项目一览</div>
+                <div class="project-grid">
+                    <div class="project-card" onclick="showPage('project-mcp')">
+                        <div class="project-card-header">
+                            <span class="project-icon">🤖</span>
+                            <span class="project-name">MCP效果</span>
+                        </div>
+                        <div class="project-stats">
+                            <div class="project-stat">评测集: 3</div>
+                            <div class="project-stat">最新: 95.1%</div>
+                            <div class="project-stat trend-up">趋势: ↑2.1%</div>
+                        </div>
+                        <button class="btn btn-default" style="width: 100%;">进入项目 →</button>
+                    </div>
+                    <div class="project-card" onclick="showPage('project-intent')">
+                        <div class="project-card-header">
+                            <span class="project-icon">🎯</span>
+                            <span class="project-name">意图识别</span>
+                        </div>
+                        <div class="project-stats">
+                            <div class="project-stat">评测集: 2</div>
+                            <div class="project-stat">最新: 92.3%</div>
+                            <div class="project-stat trend-up">趋势: ↑0.5%</div>
+                        </div>
+                        <button class="btn btn-default" style="width: 100%;">进入项目 →</button>
+                    </div>
+                    <div class="project-card" onclick="showPage('project-knowledge')">
+                        <div class="project-card-header">
+                            <span class="project-icon">📚</span>
+                            <span class="project-name">知识答疑</span>
+                        </div>
+                        <div class="project-stats">
+                            <div class="project-stat">评测集: 4</div>
+                            <div class="project-stat">最新: 85.2%</div>
+                            <div class="project-stat trend-up">趋势: ↑3.0%</div>
+                        </div>
+                        <button class="btn btn-default" style="width: 100%;">进入项目 →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 最近执行记录 -->
+            <div class="card">
+                <div class="card-title">📋 最近执行的评测任务</div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>项目</th>
+                            <th>任务名</th>
+                            <th>结果</th>
+                            <th>时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>MCP效果</td>
+                            <td>每日监控</td>
+                            <td>95.1%</td>
+                            <td>今天</td>
+                        </tr>
+                        <tr>
+                            <td>意图识别</td>
+                            <td>回归测试</td>
+                            <td>92.3%</td>
+                            <td>01-28</td>
+                        </tr>
+                        <tr>
+                            <td>RAG检索</td>
+                            <td>每日监控</td>
+                            <td>88.7%</td>
+                            <td>01-28</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 异常告警 -->
+            <div class="card">
+                <div class="card-title">⚠️ 异常告警</div>
+                <div style="padding: 16px; background: #fff1f0; border-radius: 4px; margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: 600; color: #ff4d4f; margin-bottom: 4px;">🔴 MCP工具选择准确率</div>
+                            <div style="font-size: 14px; color: #666;">低于阈值 (89.2%&lt;90%)</div>
+                            <div style="font-size: 12px; color: #999; margin-top: 4px;">01-29 14:30</div>
+                        </div>
+                        <div>
+                            <button class="btn btn-default" style="margin-right: 8px;">查看</button>
+                            <button class="btn btn-default">已处理</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MCP效果项目详情页 -->
+        <div id="project-mcp" class="page">
+            <div class="page-header">
+                <h1 class="page-title">🤖 MCP效果评测</h1>
+                <div class="page-actions">
+                    <button class="btn btn-default" onclick="openModal('projectSettingsModal')">项目设置</button>
+                    <button class="btn btn-default" onclick="showPage('dashboard')">返回</button>
+                </div>
+            </div>
+
+            <!-- Tab导航 -->
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('overview')">概览</div>
+                <div class="tab" onclick="switchTab('dimensions')">评估维度</div>
+                <div class="tab" onclick="switchTab('test-sets')">评测集</div>
+                <div class="tab" onclick="switchTab('tasks')">评测任务</div>
+                <div class="tab" onclick="switchTab('dashboard')">数据看板</div>
+                <div class="tab" onclick="switchTab('badcase')">Badcase</div>
+            </div>
+
+            <!-- 概览Tab内容 -->
+            <div id="tab-overview" class="tab-content">
+                <!-- 核心指标 -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">工具选择准确率</div>
+                        <div class="metric-value">95.1%</div>
+                        <div class="metric-trend trend-up">↑2.1% 🟢</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">参数提取准确率</div>
+                        <div class="metric-value">83.4%</div>
+                        <div class="metric-trend trend-up">↑1.5% 🟢</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">追问合理性</div>
+                        <div class="metric-value">31.8%</div>
+                        <div class="metric-trend trend-down">↓2.3% 🟡</div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                    <!-- 项目配置信息 -->
+                    <div class="card">
+                        <div class="card-title">📋 项目配置信息</div>
+                        <div style="line-height: 2;">
+                            <div>评测对象: MCP工具调用系统</div>
+                            <div>当前版本: v2.1.0</div>
+                            <div>基线版本: v2.0.5</div>
+                            <div>评估维度: 3个</div>
+                            <div style="margin-top: 16px;">
+                                <button class="btn btn-default">编辑项目配置</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 评测资源概览 -->
+                    <div class="card">
+                        <div class="card-title">📊 评测资源概览</div>
+                        <div style="line-height: 2;">
+                            <div>评测集: 3个</div>
+                            <div style="padding-left: 20px;">• 基准评测集: 1</div>
+                            <div style="padding-left: 20px;">• 线上抽样集: 1</div>
+                            <div style="padding-left: 20px;">• 实时监控集: 1</div>
+                            <div>评测任务: 2个</div>
+                            <div>待处理Badcase: 8条</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 最近任务执行记录 -->
+                <div class="card">
+                    <div class="card-title">🔄 最近任务执行记录</div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>任务名称</th>
+                                <th>结果</th>
+                                <th>时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>每日监控</td>
+                                <td>95.1%</td>
+                                <td>今天</td>
+                            </tr>
+                            <tr>
+                                <td>版本回归</td>
+                                <td>93.2%</td>
+                                <td>01-28</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 评估维度Tab内容 -->
+            <div id="tab-dimensions" class="tab-content hidden">
+                <div class="page-header">
+                    <h2 class="page-title">评估维度</h2>
+                    <button class="btn btn-primary" onclick="openModal('createDimensionModal')">+ 新建维度</button>
+                </div>
+
+                <div class="card">
+                    <div style="margin-bottom: 16px;">
+                        <input type="text" class="search-input" placeholder="🔍 搜索维度名称...">
+                    </div>
+                    <div style="margin-bottom: 16px; color: #666;">📋 评估维度列表 共3个维度</div>
+
+                    <!-- 维度卡片列表 -->
+                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                        <div style="border: 1px solid #e8e8e8; border-radius: 4px; padding: 16px;">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                <div>
+                                    <div style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">🎯 工具选择准确率</div>
+                                    <span class="status status-success">✅ 已配置</span>
+                                </div>
+                                <div class="action-buttons">
+                                    <button class="action-btn">查看规则</button>
+                                    <button class="action-btn">编辑</button>
+                                    <button class="action-btn">停用</button>
+                                </div>
+                            </div>
+                            <div style="color: #666; line-height: 1.8;">
+                                <div>定义: 判断是否选择了正确的MCP工具</div>
+                                <div>评分方式: 代码比对(有标注) / 模型评分(无标注)</div>
+                                <div>权重: 30%</div>
+                                <div>最后更新: 2025-01-28</div>
+                            </div>
+                        </div>
+
+                        <div style="border: 1px solid #e8e8e8; border-radius: 4px; padding: 16px;">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                <div>
+                                    <div style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">📊 参数提取准确率</div>
+                                    <span class="status status-success">✅ 已配置</span>
+                                </div>
+                                <div class="action-buttons">
+                                    <button class="action-btn">查看规则</button>
+                                    <button class="action-btn">编辑</button>
+                                    <button class="action-btn">停用</button>
+                                </div>
+                            </div>
+                            <div style="color: #666; line-height: 1.8;">
+                                <div>定义: 判断工具参数是否提取正确完整</div>
+                                <div>评分方式: 代码比对(有标注) / 模型评分(无标注)</div>
+                                <div>权重: 40%</div>
+                                <div>最后更新: 2025-01-28</div>
+                            </div>
+                        </div>
+
+                        <div style="border: 1px solid #e8e8e8; border-radius: 4px; padding: 16px;">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                <div>
+                                    <div style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">💬 追问合理性</div>
+                                    <span class="status status-success">✅ 已配置</span>
+                                </div>
+                                <div class="action-buttons">
+                                    <button class="action-btn">查看规则</button>
+                                    <button class="action-btn">编辑</button>
+                                    <button class="action-btn">停用</button>
+                                </div>
+                            </div>
+                            <div style="color: #666; line-height: 1.8;">
+                                <div>定义: 判断是否该追问以及追问内容是否合理</div>
+                                <div>评分方式: 模型评分</div>
+                                <div>权重: 30%</div>
+                                <div>最后更新: 2025-01-25</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 16px; padding: 12px; background: #e6f7ff; border-radius: 4px; color: #1890ff;">
+                        💡 提示：权重总和应为100%。当前总和: 100%
+                    </div>
+                </div>
+            </div>
+
+            <!-- 评测集Tab内容 -->
+            <div id="tab-test-sets" class="tab-content hidden">
+                <div class="page-header">
+                    <h2 class="page-title">评测集</h2>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" onclick="openModal('createTestSetModal')">+ 创建评测集</button>
+                        <button class="btn btn-default">📥 批量导入</button>
+                        <button class="btn btn-default">📤 导出</button>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <div class="filter-item">
+                        <label>评测集类型:</label>
+                        <select class="form-select" style="width: 150px;">
+                            <option>全部</option>
+                            <option>基准评测集</option>
+                            <option>线上抽样集</option>
+                            <option>实时监控集</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>状态:</label>
+                        <select class="form-select" style="width: 150px;">
+                            <option>全部</option>
+                            <option>待审核</option>
+                            <option>生产</option>
+                            <option>归档</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-default">重置筛选</button>
+                </div>
+
+                <div class="card">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox"></th>
+                                <th>名称</th>
+                                <th>版本号</th>
+                                <th>评测集类型</th>
+                                <th>数据量</th>
+                                <th>状态</th>
+                                <th>更新时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><input type="checkbox"></td>
+                                <td>MCP基准评测集</td>
+                                <td>v2.1</td>
+                                <td>基准评测集</td>
+                                <td>200</td>
+                                <td><span class="status status-success">生产</span></td>
+                                <td>01-28</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn">查看</button>
+                                        <button class="action-btn">编辑</button>
+                                        <button class="action-btn">删除</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><input type="checkbox"></td>
+                                <td>MCP线上抽样集</td>
+                                <td>v1.2</td>
+                                <td>线上抽样集</td>
+                                <td>356</td>
+                                <td><span class="status status-success">生产</span></td>
+                                <td>01-25</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn">查看</button>
+                                        <button class="action-btn">编辑</button>
+                                        <button class="action-btn">删除</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><input type="checkbox"></td>
+                                <td>MCP实时监控集</td>
+                                <td>-</td>
+                                <td>实时监控集</td>
+                                <td>动态</td>
+                                <td><span class="status status-warning">监控</span></td>
+                                <td>实时</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn">查看</button>
+                                        <button class="action-btn">编辑</button>
+                                        <button class="action-btn">删除</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 评测任务Tab内容 -->
+            <div id="tab-tasks" class="tab-content hidden">
+                <div class="page-header">
+                    <h2 class="page-title">评测任务</h2>
+                    <button class="btn btn-primary" onclick="openModal('createTaskModal')">+ 创建任务</button>
+                </div>
+
+                <!-- 任务卡片视图 -->
+                <div class="project-grid" style="margin-bottom: 24px;">
+                    <div class="project-card">
+                        <div class="project-card-header">
+                            <span class="project-icon">📋</span>
+                            <span class="project-name">MCP每日效果监控</span>
+                        </div>
+                        <div class="project-stats">
+                            <div class="project-stat">触发方式: 定时（每日02:00）</div>
+                            <div class="project-stat">评测集: 实时监控集</div>
+                            <div class="project-stat">版本: 当前线上版本</div>
+                            <div class="project-stat">状态: 🟢 运行中</div>
+                            <div class="project-stat">最近执行: 今天 02:00</div>
+                            <div class="project-stat">最新结果: 95.1%</div>
+                        </div>
+                        <div style="display: flex; gap: 8px; margin-top: 16px;">
+                            <button class="btn btn-default" style="flex: 1;">查看详情</button>
+                            <button class="btn btn-default" style="flex: 1;">暂停</button>
+                            <button class="btn btn-default" style="flex: 1;">执行记录</button>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-card-header">
+                            <span class="project-icon">📋</span>
+                            <span class="project-name">MCP版本回归测试</span>
+                        </div>
+                        <div class="project-stats">
+                            <div class="project-stat">触发方式: 手动</div>
+                            <div class="project-stat">评测集: 基准评测集</div>
+                            <div class="project-stat">版本: v2.1.0 vs v2.0.5</div>
+                            <div class="project-stat">状态: ⚪ 待触发</div>
+                            <div class="project-stat">最近执行: 2025-01-28</div>
+                            <div class="project-stat">最新结果: 93.2%</div>
+                        </div>
+                        <div style="display: flex; gap: 8px; margin-top: 16px;">
+                            <button class="btn btn-default" style="flex: 1;">查看详情</button>
+                            <button class="btn btn-primary" style="flex: 1;">立即执行</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 任务执行记录 -->
+                <div class="card">
+                    <div class="card-title">任务执行记录</div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>任务名称</th>
+                                <th>执行时间</th>
+                                <th>结果</th>
+                                <th>告警</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>MCP每日监控</td>
+                                <td>今天 02:00</td>
+                                <td>95.1%</td>
+                                <td>无</td>
+                                <td><button class="action-btn">查看</button></td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>MCP版本回归</td>
+                                <td>01-28 15:30</td>
+                                <td>93.2%</td>
+                                <td>无</td>
+                                <td><button class="action-btn">查看</button></td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>MCP每日监控</td>
+                                <td>01-28 02:00</td>
+                                <td>94.8%</td>
+                                <td>⚠️ 1条</td>
+                                <td><button class="action-btn">查看</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 变更日志页面 -->
+        <div id="changelog" class="page">
+            <div class="page-header">
+                <h1 class="page-title">📜 变更日志</h1>
+            </div>
+
+            <div class="filters">
+                <div class="filter-item">
+                    <label>项目:</label>
+                    <select class="form-select" style="width: 150px;">
+                        <option>全部</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label>变更类型:</label>
+                    <select class="form-select" style="width: 150px;">
+                        <option>全部</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <input type="checkbox" checked> 评测集变更
+                </div>
+                <div class="filter-item">
+                    <input type="checkbox" checked> 评分规则变更
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="margin-bottom: 24px;">
+                    <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">📅 2025-01-29</div>
+                    <div style="border-left: 2px solid #e8e8e8; padding-left: 16px; margin-left: 8px;">
+                        <div style="margin-bottom: 16px; padding: 16px; background: #fafafa; border-radius: 4px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <div>
+                                    <span style="font-weight: 600;">14:30</span> 张三
+                                    <span class="tag tag-blue">🤖 MCP效果评测</span>
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 8px; font-weight: 600;">📝 修改了评测集: MCP基准评测集 (v2.0 → v2.1)</div>
+                            <div style="color: #666; font-size: 14px;">
+                                <div>变更内容:</div>
+                                <div>• 修改: Case #45 - 更新了预期工具参数</div>
+                                <div>• 修改: Case #67 - 更新了标签</div>
+                                <div>• 新增: Case #201-204 - 新增4条学习计划场景Case</div>
+                            </div>
+                            <div style="margin-top: 12px;">
+                                <button class="btn btn-default" style="margin-right: 8px;">查看详情</button>
+                                <button class="btn btn-default">回滚此版本</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建项目模态框 -->
+    <div id="createProjectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">创建评测项目</div>
+                <span class="modal-close" onclick="closeModal('createProjectModal')">×</span>
+            </div>
+            <div class="steps">
+                <div class="step active">
+                    <div class="step-circle">1</div>
+                    <div class="step-title">基本信息</div>
+                </div>
+                <div class="step">
+                    <div class="step-circle">2</div>
+                    <div class="step-title">数据源配置</div>
+                </div>
+            </div>
+            <div>
+                <div class="form-group">
+                    <label class="form-label">项目名称 <span class="required">*</span></label>
+                    <input type="text" class="form-input" placeholder="MCP效果评测">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">项目描述</label>
+                    <textarea class="form-textarea" placeholder="评估MCP工具调用的准确性和效率"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">对象名称 <span class="required">*</span></label>
+                    <input type="text" class="form-input" placeholder="MCP工具调用系统">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label">当前线上版本 <span class="required">*</span></label>
+                        <select class="form-select">
+                            <option>v2.1.0</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">基线版本（可选，用于A/B对比）</label>
+                        <select class="form-select">
+                            <option>v2.0.5</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeModal('createProjectModal')">取消</button>
+                <button class="btn btn-primary">下一步 →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建评估维度模态框 -->
+    <div id="createDimensionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">创建评估维度</div>
+                <span class="modal-close" onclick="closeModal('createDimensionModal')">×</span>
+            </div>
+            <div>
+                <div class="form-group">
+                    <label class="form-label">维度名称 <span class="required">*</span></label>
+                    <input type="text" class="form-input" placeholder="工具选择准确率">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">维度定义 <span class="required">*</span></label>
+                    <textarea class="form-textarea" placeholder="判断是否选择了正确的MCP工具来响应用户需求"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">权重 <span class="required">*</span></label>
+                    <input type="number" class="form-input" placeholder="30" style="width: 100px;"> %
+                </div>
+                <div class="form-group">
+                    <label class="form-label">评分方式配置</label>
+                    <div style="padding: 16px; background: #fafafa; border-radius: 4px; margin-bottom: 16px;">
+                        <div style="margin-bottom: 12px; font-weight: 600;">有标注数据时（基准评测集/线上抽样集）：</div>
+                        <div style="margin-bottom: 8px;">
+                            <input type="radio" name="scoring-type-annotated" checked> 代码比对
+                            <input type="radio" name="scoring-type-annotated" style="margin-left: 16px;"> 模型评分
+                            <input type="radio" name="scoring-type-annotated" style="margin-left: 16px;"> 人工评分
+                        </div>
+                        <div style="color: #666; font-size: 12px; margin-top: 8px;">💡 代码比对：将模型输出与人工标注的预期结果进行精确比对</div>
+                    </div>
+                    <div style="padding: 16px; background: #fafafa; border-radius: 4px;">
+                        <div style="margin-bottom: 12px; font-weight: 600;">无标注数据时（实时监控集）：</div>
+                        <div style="margin-bottom: 8px;">
+                            <input type="radio" name="scoring-type-unannotated" checked> 模型评分
+                            <input type="radio" name="scoring-type-unannotated" style="margin-left: 16px;"> 规则推断
+                            <input type="radio" name="scoring-type-unannotated" style="margin-left: 16px;"> 跳过该维度
+                        </div>
+                        <div style="color: #666; font-size: 12px; margin-top: 8px;">💡 模型评分：使用LLM判断工具选择是否合理</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeModal('createDimensionModal')">取消</button>
+                <button class="btn btn-primary">下一步 →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建评测集模态框 -->
+    <div id="createTestSetModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">创建评测集 - MCP效果评测</div>
+                <span class="modal-close" onclick="closeModal('createTestSetModal')">×</span>
+            </div>
+            <div class="steps">
+                <div class="step active">
+                    <div class="step-circle">1</div>
+                    <div class="step-title">基本信息</div>
+                </div>
+                <div class="step">
+                    <div class="step-circle">2</div>
+                    <div class="step-title">添加Case</div>
+                </div>
+                <div class="step">
+                    <div class="step-circle">3</div>
+                    <div class="step-title">预览确认</div>
+                </div>
+            </div>
+            <div>
+                <div class="form-group">
+                    <label class="form-label">所属项目（自动填充）</label>
+                    <input type="text" class="form-input" value="🤖 MCP效果评测" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">评测集名称 <span class="required">*</span></label>
+                    <input type="text" class="form-input" placeholder="请输入评测集名称">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">评测集类型 <span class="required">*</span></label>
+                    <div style="padding: 16px; background: #fafafa; border-radius: 4px;">
+                        <div style="margin-bottom: 8px;">
+                            <input type="radio" name="test-set-type"> 基准评测集（核心场景，人工精标，长期稳定）
+                        </div>
+                        <div style="margin-bottom: 8px;">
+                            <input type="radio" name="test-set-type"> 线上抽样集（定期更新，人工复核，反映真实行为）
+                        </div>
+                        <div>
+                            <input type="radio" name="test-set-type" checked> 实时监控集（自动采集，模型评分，日常监控）
+                        </div>
+                    </div>
+                    <div style="color: #666; font-size: 12px; margin-top: 8px;">💡 选择"实时监控集"后，无需手动添加Case，只需配置采集规则。</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeModal('createTestSetModal')">取消</button>
+                <button class="btn btn-primary">下一步 →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建任务模态框 -->
+    <div id="createTaskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">创建评测任务 - MCP效果评测</div>
+                <span class="modal-close" onclick="closeModal('createTaskModal')">×</span>
+            </div>
+            <div class="steps">
+                <div class="step active">
+                    <div class="step-circle">1</div>
+                    <div class="step-title">基本信息</div>
+                </div>
+                <div class="step">
+                    <div class="step-circle">2</div>
+                    <div class="step-title">任务配置</div>
+                </div>
+                <div class="step">
+                    <div class="step-circle">3</div>
+                    <div class="step-title">确认创建</div>
+                </div>
+            </div>
+            <div>
+                <div class="form-group">
+                    <label class="form-label">所属项目（自动填充）</label>
+                    <input type="text" class="form-input" value="🤖 MCP效果评测" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">任务名称 <span class="required">*</span></label>
+                    <input type="text" class="form-input" placeholder="MCP版本回归测试">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">版本配置 <span class="required">*</span></label>
+                    <div style="padding: 16px; background: #fafafa; border-radius: 4px;">
+                        <div style="margin-bottom: 8px;">
+                            <input type="radio" name="version-config"> 当前线上版本（自动获取最新版本，适合每日监控）
+                        </div>
+                        <div>
+                            <input type="radio" name="version-config" checked> 指定版本（用于版本回归对比）
+                        </div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label">评测版本 <span class="required">*</span></label>
+                        <select class="form-select">
+                            <option>v2.1.0</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">基线版本（对比用）</label>
+                        <select class="form-select">
+                            <option>v2.0.5</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">选择评测集 <span class="required">*</span></label>
+                    <select class="form-select">
+                        <option>MCP基准评测集 (200条) - 基准评测集</option>
+                        <option>MCP线上抽样集 (356条) - 线上抽样集</option>
+                        <option>MCP实时监控集 (动态) - 实时监控集</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeModal('createTaskModal')">取消</button>
+                <button class="btn btn-primary">下一步 →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 项目设置模态框 -->
+    <div id="projectSettingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">⚙️ 项目设置 - MCP效果评测</div>
+                <span class="modal-close" onclick="closeModal('projectSettingsModal')">×</span>
+            </div>
+            <div class="tabs">
+                <div class="tab active">基本信息</div>
+                <div class="tab">数据源</div>
+                <div class="tab">工具配置</div>
+            </div>
+            <div>
+                <div class="card" style="margin: 0;">
+                    <div class="card-title">📋 基本信息</div>
+                    <div style="line-height: 2;">
+                        <div>项目名称: MCP效果评测</div>
+                        <div>项目描述: 评估MCP工具调用的准确性和效率</div>
+                        <div>评测对象: MCP工具调用系统</div>
+                        <div>当前版本: v2.1.0</div>
+                        <div>基线版本: v2.0.5（用于A/B对比评测）</div>
+                        <div>创建时间: 2025-01-15</div>
+                        <div style="margin-top: 16px; text-align: right;">
+                            <button class="btn btn-default">编辑</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeModal('projectSettingsModal')">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面切换
+        function showPage(pageId) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // 显示目标页面
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+            
+            // 更新侧边栏选中状态
+            document.querySelectorAll('.sidebar .menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event?.currentTarget?.classList.add('active');
+        }
+
+        // Tab切换
+        function switchTab(tabName) {
+            // 隐藏所有Tab内容
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // 显示目标Tab内容
+            const targetTab = document.getElementById('tab-' + tabName);
+            if (targetTab) {
+                targetTab.classList.remove('hidden');
+            }
+            
+            // 更新Tab选中状态
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event?.currentTarget?.classList.add('active');
+        }
+
+        // 打开模态框
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('active');
+            }
+        }
+
+        // 关闭模态框
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        // 点击模态框外部关闭
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
